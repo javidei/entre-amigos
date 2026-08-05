@@ -2,6 +2,13 @@
 
 El proyecto usa versionado semántico: `MAYOR.MENOR.PARCHE`.
 
+## 0.2.1 · 5 de agosto de 2026
+
+- Playlist pública de Spotify conectada.
+- Reproductor oficial incrustado en la página **Servicios**.
+- Botón directo para abrir la playlist completa en Spotify.
+- Recursos actualizados para evitar que GitHub Pages reutilice la configuración anterior en caché.
+
 ## 0.2.0 · 5 de agosto de 2026
 
 - Nueva página **Servicios**.

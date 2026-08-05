@@ -9,8 +9,8 @@
 window.ENTRE_AMIGOS_INTEGRATIONS = Object.freeze({
   spotify: {
     label: "Spotify",
-    publicUrl: "",
-    embedUrl: "",
+    publicUrl: "https://open.spotify.com/playlist/6tiV1aQ4l5EaRRAxXvlD01",
+    embedUrl: "https://open.spotify.com/embed/playlist/6tiV1aQ4l5EaRRAxXvlD01",
     apiEnabled: false
   },
   youtube: {

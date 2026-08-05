@@ -1,3 +1,4 @@
+const APP_VERSION = "0.2.0";
 const AUTH_KEY = "amigos-session-v1";
 const PASSWORD_DIGEST = "235141cc8b362397c6e349788ddb681d32076ca2ee0b3c70d41f0d95619a33aa";
 const PASSWORD_SALT = "entre-amigos-v1:";
@@ -9,7 +10,8 @@ async function digest(value) {
 }
 
 function unlock() {
-  document.querySelector(".lock").hidden = true;
+  const lock = document.querySelector(".lock");
+  if (lock) lock.hidden = true;
   document.body.classList.remove("is-locked");
 }
 
@@ -18,6 +20,9 @@ function setupAccess() {
   const form = document.querySelector("#access-form");
   const input = document.querySelector("#access-code");
   const error = document.querySelector("#access-error");
+  const logout = document.querySelector(".logout");
+
+  if (!lock || !form || !input || !error) return;
 
   if (sessionStorage.getItem(AUTH_KEY) === "ok") {
     unlock();
@@ -40,13 +45,13 @@ function setupAccess() {
     input.select();
   });
 
-  document.querySelector(".logout").addEventListener("click", () => {
+  logout?.addEventListener("click", () => {
     sessionStorage.removeItem(AUTH_KEY);
     location.reload();
   });
 }
 
-const escapeHtml = value => value.replace(/[&<>'"]/g, char => ({
+const escapeHtml = value => String(value).replace(/[&<>'"]/g, char => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
 }[char]));
 
@@ -55,7 +60,13 @@ function setupCollection(config) {
   const container = document.querySelector(config.container);
   if (!form || !container) return;
 
-  const read = () => JSON.parse(localStorage.getItem(config.key) || "[]");
+  const read = () => {
+    try {
+      return JSON.parse(localStorage.getItem(config.key) || "[]");
+    } catch {
+      return [];
+    }
+  };
   const save = items => localStorage.setItem(config.key, JSON.stringify(items));
 
   function render() {
@@ -84,9 +95,54 @@ function setupCollection(config) {
   render();
 }
 
+function setupIntegrations() {
+  const cards = document.querySelectorAll("[data-integration]");
+  if (!cards.length) return;
+
+  const integrations = window.ENTRE_AMIGOS_INTEGRATIONS || {};
+
+  cards.forEach(card => {
+    const provider = card.dataset.integration;
+    const config = integrations[provider] || {};
+    const status = card.querySelector("[data-integration-status]");
+    const action = card.querySelector("[data-integration-action]");
+    const preview = card.querySelector("[data-integration-preview]");
+    const message = card.querySelector("[data-integration-message]");
+    const hasPublicLink = Boolean(config.publicUrl);
+    const hasEmbed = Boolean(config.embedUrl);
+
+    if (status) {
+      status.textContent = hasPublicLink || hasEmbed ? "Configurado" : "Preparado para conectar";
+      status.dataset.state = hasPublicLink || hasEmbed ? "ready" : "pending";
+    }
+
+    if (hasEmbed && preview) {
+      const frame = document.createElement("iframe");
+      frame.src = config.embedUrl;
+      frame.title = `${config.label || provider} integrado`;
+      frame.loading = "lazy";
+      frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+      preview.replaceChildren(frame);
+      preview.hidden = false;
+    }
+
+    action?.addEventListener("click", () => {
+      if (hasPublicLink) {
+        window.open(config.publicUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      if (message) {
+        message.textContent = "El espacio está listo. Falta añadir la URL pública o activar la API en services-config.js.";
+      }
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   setupAccess();
   document.querySelectorAll("[data-year]").forEach(el => el.textContent = new Date().getFullYear());
+  document.querySelectorAll("[data-version]").forEach(el => el.textContent = APP_VERSION);
+  setupIntegrations();
 
   setupCollection({
     form: "#note-form",

@@ -1,4 +1,4 @@
-const APP_VERSION = "0.2.0";
+const APP_VERSION = "0.2.1";
 const AUTH_KEY = "amigos-session-v1";
 const PASSWORD_DIGEST = "235141cc8b362397c6e349788ddb681d32076ca2ee0b3c70d41f0d95619a33aa";
 const PASSWORD_SALT = "entre-amigos-v1:";
